@@ -13,7 +13,7 @@ const findStart = (array) => {
     for (let i=0; i < array.length; i++){
         for (let j=0; j< array[i].length; j++){
             if (array[i][j] === "*"){
-                return `${i},${j}`
+                return `${j},${i}`
             }
         }
     }
@@ -28,7 +28,41 @@ class Field {
         this._starty = starty
         this._startx = startx
         this._originalField[this._starty][this._startx] = '░'
+    }
 
+    static generateField(size){
+        let field = []
+        for (let i=0; i < size; i++){
+            let row = []
+            for (let j=0; j < size; j++){
+                if (j >= 1 && i > 0){
+                    if (row[j-1] !== 'O' || field[i-1][j] !== 'O' || field[i-1][j-1] !== 'O' ){ 
+                        let chance = Math.floor(Math.random() * 10)
+                        if (chance < 8){
+                            row.push("░")
+                        } else{
+                            row.push("O")
+                        }}
+                } else {
+                    let chance = Math.floor(Math.random() * 10)
+                    if (chance < 9){
+                        row.push("░")
+                    } else{
+                        row.push("O")
+                    }
+                }
+            }
+            field.push(row)
+        }
+            let [hatLocY,hatLocX]  = [Math.floor(Math.random() *size), Math.floor(Math.random() * size)]
+            let [startLocY,startLocX]  = [Math.floor(Math.random() *size), Math.floor(Math.random() * size)]
+            while (startLocX === hatLocX || Math.abs(startLocX-hatLocX) > (size / 2) || Math.abs(startLocY-hatLocY) > (size / 2)  ){
+                [startLocY,startLocX]  = [Math.floor(Math.random() *size), Math.floor(Math.random() * size)]
+            }
+
+            field[hatLocY][hatLocX] = "^"
+            field[startLocY][startLocX] = "*"
+        return field
     }
     
     get coirdant() {
@@ -69,20 +103,26 @@ class Field {
     }
   }
  
-  const myField = new Field([
+ /*const myField = new Field([
   ['*', '░', 'O'],
   ['░', 'O', '░'],
   ['░', '^', '░'],
-])
+]) */
 
 
 
-  const rl = readline.createInterface({
+
+
+const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
-  })
+})
 
-  myField.myField
+rl.question("How big should the board be? ", (answer) => {
+    const size = Number(answer)
+    myField = new Field(Field.generateField(size))
+    myField.myField
+})
 
   rl.on("line", (input) => {
     if (input === 'u'){
